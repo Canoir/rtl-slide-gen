@@ -6,7 +6,7 @@
   "license": "MIT",
   "author": "Amir Hossein Vahedi <Amirvahedy44@gmail.com>",
   "bin": {
-    "rtl-slide-gen": "./bin/rtl-slide-gen.mjs"
+    "rtl-slide-gen": "bin/rtl-slide-gen.mjs"
   },
   "exports": {
     ".": "./src/index.mjs"
