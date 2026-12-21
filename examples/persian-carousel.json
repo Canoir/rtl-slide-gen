@@ -1,0 +1,30 @@
+{
+  "format": "instagram-carousel",
+  "theme": "paper",
+  "lang": "fa",
+  "author": "نمونه سازنده",
+  "handle": "@example_dev",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "ابزار متن‌باز",
+      "title": "ساخت اسلاید فارسی RTL بدون دردسر فونت و کد",
+      "subtitle": "یه JSON ساده می‌دی، خروجی PNG تمیز ۱۰۸۰ در ۱۳۵۰ می‌گیری.",
+      "footerHint": "ورق بزن"
+    },
+    {
+      "type": "code",
+      "label": "مثال سریع",
+      "title": "کد LTR داخل متن فارسی بدون به‌هم‌ریختگی",
+      "caption": "دستورهای CLI و کدها همیشه چپ‌به‌راست رندر می‌شن.",
+      "language": "bash",
+      "code": "npx rtl-slide-gen --input deck.json --out ./out"
+    },
+    {
+      "type": "outro",
+      "title": "کاملاً آفلاین و بدون پکیج اضافه",
+      "body": "بدون Playwright، بدون فونت CDN، فقط Node.js و Chrome روی سیستم خودت.",
+      "cta": "ریپو رو امتحان کن و اسلاید خودت رو بساز."
+    }
+  ]
+}

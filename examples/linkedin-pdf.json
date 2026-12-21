@@ -1,0 +1,41 @@
+{
+  "format": "linkedin-pdf",
+  "theme": "paper",
+  "lang": "en",
+  "author": "Example Author",
+  "handle": "@example_dev",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "CLI Tooling",
+      "title": "Zero-Dependency Slide Decks From Plain JSON",
+      "subtitle": "Deterministic PNG carousels, LinkedIn PDFs, and X cards using local Chrome CDP.",
+      "footerHint": "Swipe for layout ->"
+    },
+    {
+      "type": "steps",
+      "label": "How It Works",
+      "title": "Three predictable stages",
+      "items": [
+        {
+          "title": "Validate JSON schema",
+          "detail": "Fail fast before spawning a browser process."
+        },
+        {
+          "title": "Generate offline HTML",
+          "detail": "Embed optional local .woff2 fonts with strict bidi isolation."
+        },
+        {
+          "title": "Print via local Chrome CDP",
+          "detail": "Exact pixel clipping, clean process and temp-dir teardown."
+        }
+      ]
+    },
+    {
+      "type": "outro",
+      "title": "Plain files in Git, reproducible output",
+      "body": "Review deck diffs in pull requests instead of exporting slides manually.",
+      "cta": "Run: npx rtl-slide-gen --input deck.json --out ./out"
+    }
+  ]
+}

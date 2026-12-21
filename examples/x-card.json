@@ -1,0 +1,28 @@
+{
+  "format": "x-card",
+  "theme": "ink",
+  "lang": "en",
+  "author": "Example Author",
+  "handle": "@example_dev",
+  "slides": [
+    {
+      "type": "compare",
+      "label": "Bidi Slide Rendering",
+      "title": "Design canvas vs JSON + local Chrome CDP",
+      "left": {
+        "heading": "Manual Canvas",
+        "points": [
+          "RTL punctuation flips randomly",
+          "Inline code breaks wrapping"
+        ]
+      },
+      "right": {
+        "heading": "rtl-slide-gen",
+        "points": [
+          "Plaintext bidi + locked LTR code",
+          "Version-controlled JSON -> PNG/PDF"
+        ]
+      }
+    }
+  ]
+}

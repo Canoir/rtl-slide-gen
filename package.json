@@ -1,0 +1,47 @@
+{
+  "name": "rtl-slide-gen",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI that renders Persian/Arabic/Hebrew RTL and English LTR editorial carousels, LinkedIn PDFs, and X cards via local headless Chrome CDP.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Amir Hossein Vahedi <Amirvahedy44@gmail.com>",
+  "bin": {
+    "rtl-slide-gen": "./bin/rtl-slide-gen.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "examples/",
+    "DESIGN.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Canoir/rtl-slide-gen.git"
+  },
+  "homepage": "https://github.com/Canoir/rtl-slide-gen#readme",
+  "bugs": {
+    "url": "https://github.com/Canoir/rtl-slide-gen/issues"
+  },
+  "keywords": [
+    "rtl",
+    "persian",
+    "arabic",
+    "carousel",
+    "slides",
+    "pdf",
+    "chrome-cdp",
+    "cli",
+    "zero-dependencies"
+  ]
+}
