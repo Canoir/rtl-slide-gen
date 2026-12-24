@@ -480,6 +480,12 @@ ${pageCss}
 `;
 }
 
+export function stripLeadingStepPrefix(title) {
+  const text = String(title ?? '');
+  const stripped = text.replace(/^\s*(?:[0-9]+|[۰-۹]+)[.):-]\s+/, '');
+  return stripped.length > 0 ? stripped : text;
+}
+
 function renderSlideBody(slide, deck) {
   if (slide.type === 'cover') {
     return `
@@ -518,7 +524,7 @@ function renderSlideBody(slide, deck) {
         <li class="step-row">
           <span class="step-num">${escapeHtml(formatNumber(idx + 1, deck.lang, true))}</span>
           <div class="step-content">
-            <div class="step-title mixed-text">${escapeHtml(item.title)}</div>
+            <div class="step-title mixed-text">${escapeHtml(stripLeadingStepPrefix(item.title))}</div>
             ${item.detail ? `<div class="step-detail mixed-text">${escapeHtml(item.detail)}</div>` : ''}
           </div>
         </li>`

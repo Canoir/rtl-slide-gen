@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateDeck } from '../src/schema.mjs';
-import { escapeHtml, renderSlideHtml, renderDeckPrintHtml } from '../src/html.mjs';
+import {
+  escapeHtml,
+  stripLeadingStepPrefix,
+  renderSlideHtml,
+  renderDeckPrintHtml,
+} from '../src/html.mjs';
 
 test('escapeHtml neutralizes tags, ampersands, and quotes', () => {
   assert.equal(
@@ -78,4 +83,37 @@ test('renders offline-safe HTML with zero external assets and proper PDF @page',
   assert.doesNotMatch(printHtml, /https?:\/\/cdn\./i);
   assert.match(printHtml, /@page\s*\{\s*size:\s*1080px\s+1350px;\s*margin:\s*0;\s*\}/);
   assert.equal((printHtml.match(/class="slide-canvas/g) || []).length, 2);
+});
+
+test('stripLeadingStepPrefix removes duplicate Latin and Persian ordinal prefixes safely', () => {
+  assert.equal(stripLeadingStepPrefix('1. Run red test'), 'Run red test');
+  assert.equal(stripLeadingStepPrefix('02) Inspect diff'), 'Inspect diff');
+  assert.equal(stripLeadingStepPrefix('3: Verify state'), 'Verify state');
+  assert.equal(stripLeadingStepPrefix('4- Ship'), 'Ship');
+  assert.equal(stripLeadingStepPrefix('۱. تست شکست بخوره'), 'تست شکست بخوره');
+  assert.equal(stripLeadingStepPrefix('۰۲) بررسی خروجی'), 'بررسی خروجی');
+
+  assert.equal(stripLeadingStepPrefix('2026 roadmap'), '2026 roadmap');
+  assert.equal(stripLeadingStepPrefix('3.14 benchmark'), '3.14 benchmark');
+  assert.equal(stripLeadingStepPrefix('24/7 checks'), '24/7 checks');
+  assert.equal(stripLeadingStepPrefix('100% local'), '100% local');
+  assert.equal(stripLeadingStepPrefix('1.'), '1.');
+
+  const deck = validateDeck({
+    format: 'instagram-carousel',
+    theme: 'paper',
+    lang: 'fa',
+    slides: [
+      {
+        type: 'steps',
+        title: 'مراحل بررسی',
+        items: [{ title: '۱. تست شکست بخوره', detail: 'قبل از تغییر کد' }],
+      },
+    ],
+  });
+
+  const html = renderSlideHtml(deck, 0);
+  assert.ok(html.includes('<span class="step-num">۰۱</span>'));
+  assert.ok(html.includes('<div class="step-title mixed-text">تست شکست بخوره</div>'));
+  assert.ok(!html.includes('۱. تست شکست بخوره'));
 });
