@@ -3,6 +3,28 @@ import path from 'node:path';
 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
+const IMAGE_MIME_BY_EXT = Object.freeze({
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+});
+
+export function loadImageDataUri(src, baseDir = process.cwd()) {
+  const resolved = path.isAbsolute(src) ? src : path.resolve(baseDir, src);
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+    throw new Error(`Image file not found: ${resolved}`);
+  }
+  const ext = path.extname(resolved).toLowerCase();
+  const mime = IMAGE_MIME_BY_EXT[ext];
+  if (!mime) {
+    throw new Error(`Unsupported image extension "${ext}" for ${resolved}`);
+  }
+  const data = fs.readFileSync(resolved).toString('base64');
+  return `data:${mime};base64,${data}`;
+}
+
 export function escapeHtml(value) {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -426,6 +448,71 @@ ${pageCss}
   color: var(--accent);
 }
 
+.layout-gallery {
+  gap: ${isLandscape ? '14px' : '18px'};
+  padding: ${isLandscape ? '12px 0' : '18px 0'};
+}
+
+.layout-gallery .section-title {
+  font-size: ${isLandscape ? '34px' : isRtl ? '40px' : '42px'};
+}
+
+.gallery-intro {
+  font-size: ${isLandscape ? '19px' : '23px'};
+  line-height: var(--line-height-body);
+  color: var(--muted);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: ${isLandscape ? '16px' : '18px'};
+  width: 100%;
+}
+
+.gallery-grid.count-2 {
+  grid-template-columns: ${isLandscape ? '1fr 1fr' : '1fr'};
+}
+
+.gallery-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.gallery-media {
+  width: 100%;
+  height: ${isLandscape ? '290px' : isSquare ? '540px' : '680px'};
+  background: var(--code-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gallery-grid.count-2 .gallery-media {
+  height: ${isLandscape ? '290px' : isSquare ? '275px' : '388px'};
+}
+
+.gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.gallery-caption {
+  padding: ${isLandscape ? '10px 14px' : '12px 18px'};
+  border-top: 1px solid var(--border);
+  font-size: ${isLandscape ? '16px' : '19px'};
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
 .layout-outro .outro-title {
   font-family: var(--display-font);
   font-size: ${isLandscape ? '44px' : isRtl ? '54px' : '58px'};
@@ -486,7 +573,7 @@ export function stripLeadingStepPrefix(title) {
   return stripped.length > 0 ? stripped : text;
 }
 
-function renderSlideBody(slide, deck) {
+function renderSlideBody(slide, deck, options = {}) {
   if (slide.type === 'cover') {
     return `
       <div class="slide-body layout-cover">
@@ -575,6 +662,28 @@ function renderSlideBody(slide, deck) {
       </div>`;
   }
 
+  if (slide.type === 'gallery') {
+    const cards = slide.images
+      .map((img) => {
+        const dataUri = loadImageDataUri(img.src, options.baseDir);
+        return `
+        <figure class="gallery-card">
+          <div class="gallery-media">
+            <img class="gallery-img" src="${dataUri}" alt="${escapeHtml(img.alt)}" />
+          </div>
+          ${img.caption ? `<figcaption class="gallery-caption mixed-text">${escapeHtml(img.caption)}</figcaption>` : ''}
+        </figure>`;
+      })
+      .join('');
+
+    return `
+      <div class="slide-body layout-gallery">
+        <h2 class="section-title mixed-text">${escapeHtml(slide.title)}</h2>
+        ${slide.caption ? `<p class="gallery-intro mixed-text">${escapeHtml(slide.caption)}</p>` : ''}
+        <div class="gallery-grid count-${slide.images.length}">${cards}</div>
+      </div>`;
+  }
+
   return `
     <div class="slide-body layout-outro">
       <h2 class="outro-title mixed-text">${escapeHtml(slide.title)}</h2>
@@ -583,7 +692,7 @@ function renderSlideBody(slide, deck) {
     </div>`;
 }
 
-function renderSlideSection(deck, slideIndex) {
+function renderSlideSection(deck, slideIndex, options = {}) {
   const slide = deck.slides[slideIndex];
   const total = deck.slides.length;
   const topLabel = slide.type === 'cover' ? slide.kicker || slide.label : slide.label;
@@ -603,7 +712,7 @@ function renderSlideSection(deck, slideIndex) {
         </div>
         ${showCounter ? `<div class="slide-counter">${escapeHtml(counterText)}</div>` : ''}
       </header>
-      ${renderSlideBody(slide, deck)}
+      ${renderSlideBody(slide, deck, options)}
       ${
         hasFooter
           ? `<footer class="slide-footer">
@@ -627,7 +736,7 @@ export function renderSlideHtml(deck, slideIndex, options = {}) {
   <style>${css}</style>
 </head>
 <body>
-${renderSlideSection(deck, slideIndex)}
+${renderSlideSection(deck, slideIndex, options)}
 </body>
 </html>`;
 }
@@ -635,7 +744,7 @@ ${renderSlideSection(deck, slideIndex)}
 export function renderDeckPrintHtml(deck, options = {}) {
   const fontFacesCss = options.fontFacesCss ?? loadLocalFontFacesCss(options.fontsDir);
   const css = buildStyles(deck, fontFacesCss, true);
-  const sections = deck.slides.map((_, idx) => renderSlideSection(deck, idx)).join('\n');
+  const sections = deck.slides.map((_, idx) => renderSlideSection(deck, idx, options)).join('\n');
   const title = deck.slides[0]?.title || 'Deck';
   return `<!doctype html>
 <html lang="${escapeHtml(deck.lang)}" dir="${escapeHtml(deck.dir)}">

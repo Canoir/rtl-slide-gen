@@ -8,7 +8,7 @@
 - **Single terracotta accent (`#B84A24` on `paper`, `#E37B52` on `ink`):** Passes WCAG AA contrast and highlights only slide rules, indices, and focal markers.
 - **Strict bidi isolation:** Mixed RTL prose uses `unicode-bidi: plaintext`, while `<pre class="code-block" dir="ltr">` locks code snippets to left-to-right monospace without scrambling punctuation or operators.
 - **Offline deterministic fonts:** Uses installed system Arabic/Latin/mono fallbacks by default, or embeds local `.woff2` files via `--fonts-dir` with zero external CDN requests.
-- **Six structured slide layouts:** `cover`, `point`, `steps`, `code`, `compare`, and `outro` keep multi-slide decks varied instead of repeating one centered box.
+- **Seven structured slide layouts:** `cover`, `point`, `steps`, `code`, `compare`, `gallery`, and `outro` keep multi-slide decks varied instead of repeating one centered box.
 
 ## Theme Tokens
 

@@ -79,6 +79,54 @@ test('renders LinkedIn PDF carousel to valid multi-page PDF', async () => {
   }
 });
 
+test('renders gallery slide with relative local images via CLI to valid PDF', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtl-slide-gen-gallery-cli-'));
+  try {
+    const pixelPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7Z0sQAAAAASUVORK5CYII=',
+      'base64'
+    );
+    fs.writeFileSync(path.join(tmpDir, 'shot-a.png'), pixelPng);
+    fs.writeFileSync(path.join(tmpDir, 'shot-b.png'), pixelPng);
+
+    const deckPath = path.join(tmpDir, 'gallery-deck.json');
+    fs.writeFileSync(
+      deckPath,
+      JSON.stringify({
+        format: 'linkedin-pdf',
+        theme: 'ink',
+        lang: 'en',
+        slides: [
+          {
+            type: 'gallery',
+            label: 'Captures',
+            title: 'Two Local Captures',
+            images: [
+              { src: './shot-a.png', caption: 'Shot A' },
+              { src: './shot-b.png', caption: 'Shot B' },
+            ],
+          },
+        ],
+      })
+    );
+
+    const outDir = path.join(tmpDir, 'out');
+    const stdout = execFileSync(
+      process.execPath,
+      [CLI_PATH, '--input', deckPath, '--out', outDir],
+      { encoding: 'utf8' }
+    );
+    const pdfPath = path.join(outDir, 'gallery-deck.pdf');
+    assert.match(stdout, /gallery-deck\.pdf/);
+    assert.equal(fs.existsSync(pdfPath), true);
+    const buf = fs.readFileSync(pdfPath);
+    assert.equal(buf.subarray(0, 5).toString('ascii'), '%PDF-');
+    assert.ok(buf.length > 5000);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('renders X visual card via CLI to exact 1200x675 PNG', () => {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtl-slide-gen-x-'));
   try {

@@ -112,6 +112,7 @@ async function main() {
     deck,
     outputDir: outDir,
     baseName,
+    baseDir: path.dirname(inputPath),
     chromePath: args.chrome || undefined,
     fontsDir: args.fontsDir ? path.resolve(args.fontsDir) : undefined,
   });

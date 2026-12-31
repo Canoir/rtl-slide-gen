@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { validateDeck } from '../src/schema.mjs';
 import {
   escapeHtml,
   stripLeadingStepPrefix,
+  loadImageDataUri,
   renderSlideHtml,
   renderDeckPrintHtml,
 } from '../src/html.mjs';
@@ -116,4 +120,46 @@ test('stripLeadingStepPrefix removes duplicate Latin and Persian ordinal prefixe
   assert.ok(html.includes('<span class="step-num">۰۱</span>'));
   assert.ok(html.includes('<div class="step-title mixed-text">تست شکست بخوره</div>'));
   assert.ok(!html.includes('۱. تست شکست بخوره'));
+});
+
+test('renders gallery slide with inlined offline data URI and rejects missing files', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtl-slide-gen-gallery-html-'));
+  try {
+    const pixelPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO7Z0sQAAAAASUVORK5CYII=',
+      'base64'
+    );
+    fs.writeFileSync(path.join(tmpDir, 'sample.png'), pixelPng);
+
+    const dataUri = loadImageDataUri('./sample.png', tmpDir);
+    assert.match(dataUri, /^data:image\/png;base64,/);
+
+    const deck = validateDeck({
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [
+        {
+          type: 'gallery',
+          label: 'Preview',
+          title: 'Synthetic Capture',
+          caption: 'Offline inline image test',
+          images: [{ src: './sample.png', caption: 'Caption <escaped>', alt: 'Alt "safe"' }],
+        },
+      ],
+    });
+
+    const html = renderSlideHtml(deck, 0, { baseDir: tmpDir });
+    assert.ok(html.includes('class="gallery-grid count-1"'));
+    assert.ok(html.includes('src="data:image/png;base64,'));
+    assert.ok(html.includes('Caption &lt;escaped&gt;'));
+    assert.ok(html.includes('alt="Alt &quot;safe&quot;"'));
+    assert.doesNotMatch(html, /https?:\/\//i);
+
+    assert.throws(() => loadImageDataUri('./does-not-exist.png', tmpDir), /Image file not found/i);
+    fs.writeFileSync(path.join(tmpDir, 'notes.txt'), 'not an image');
+    assert.throws(() => loadImageDataUri('./notes.txt', tmpDir), /Unsupported image extension/i);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

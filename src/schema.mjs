@@ -26,7 +26,8 @@ export const FORMATS = Object.freeze({
 });
 
 export const THEMES = Object.freeze(['paper', 'ink']);
-export const SLIDE_TYPES = Object.freeze(['cover', 'point', 'steps', 'code', 'compare', 'outro']);
+export const SLIDE_TYPES = Object.freeze(['cover', 'point', 'steps', 'code', 'compare', 'gallery', 'outro']);
+export const ALLOWED_IMAGE_EXTENSIONS = Object.freeze(['.png', '.jpg', '.jpeg', '.webp', '.svg']);
 const RTL_LANGS = new Set(['fa', 'ar', 'he', 'ur']);
 
 export class DeckValidationError extends Error {
@@ -141,6 +142,40 @@ function validateSlide(slide, index) {
       ...base,
       left: validateSide(slide.left, 'left'),
       right: validateSide(slide.right, 'right'),
+    };
+  }
+
+  if (type === 'gallery') {
+    if (!Array.isArray(slide.images) || slide.images.length === 0 || slide.images.length > 2) {
+      throw new DeckValidationError(`${prefix}.images must be an array of 1 or 2 image objects.`);
+    }
+    const images = slide.images.map((item, i) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        throw new DeckValidationError(`${prefix}.images[${i}] must be an object.`);
+      }
+      const src = assertNonEmptyString(item.src, `${prefix}.images[${i}].src`);
+      const isWindowsDrivePath = /^[a-z]:(?:\\|\/(?!\/))/i.test(src);
+      if ((!isWindowsDrivePath && /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(src)) || /[?#]/.test(src)) {
+        throw new DeckValidationError(
+          `${prefix}.images[${i}].src must be a local file path (remote, protocol-relative, data, and query/hash URLs are not allowed).`
+        );
+      }
+      const baseName = src.split(/[\\/]/).pop() || '';
+      const dotIdx = baseName.lastIndexOf('.');
+      const ext = dotIdx > 0 ? baseName.slice(dotIdx).toLowerCase() : '';
+      if (!ALLOWED_IMAGE_EXTENSIONS.includes(ext)) {
+        throw new DeckValidationError(
+          `${prefix}.images[${i}].src must end with one of: ${ALLOWED_IMAGE_EXTENSIONS.join(', ')}.`
+        );
+      }
+      const caption = optionalString(item.caption, `${prefix}.images[${i}].caption`);
+      const alt = optionalString(item.alt, `${prefix}.images[${i}].alt`) || caption || title;
+      return { src, caption, alt };
+    });
+    return {
+      ...base,
+      caption: optionalString(slide.caption, `${prefix}.caption`),
+      images,
     };
   }
 

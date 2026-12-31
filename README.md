@@ -49,7 +49,7 @@ node bin/rtl-slide-gen.mjs --input examples/persian-carousel.json --out ./out/ig
 ## Slide Types & Themes
 
 - **Themes:** `paper` (warm light) and `ink` (dark editorial). Tokens are documented in [DESIGN.md](DESIGN.md).
-- **Slide types:** `cover`, `point`, `steps`, `code`, `compare`, `outro`.
+- **Slide types:** `cover`, `point`, `steps`, `code`, `compare`, `gallery`, `outro`. The `gallery` type embeds 1 to 2 local image files (`.png`, `.jpg`, `.jpeg`, `.webp`, `.svg`) inline as offline data URIs, resolved relative to the deck JSON directory.
 - **Automatic RTL detection:** `lang` values `fa`, `ar`, `he`, `ur` default `dir` to `rtl` (override explicitly with `"dir": "ltr"` or `"rtl"`). Persian decks format slide counters and step numbers with Persian digits (`۰۱ از ۰۶`).
 
 ## Custom Local Fonts (Offline)

@@ -81,6 +81,91 @@ test('rejects malformed decks with DeckValidationError', () => {
         { type: 'point', title: 'Two', body: 'B' },
       ],
     },
+    { format: 'linkedin-pdf', theme: 'ink', lang: 'en', slides: [{ type: 'gallery', title: 'Empty', images: [] }] },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [
+        {
+          type: 'gallery',
+          title: 'Too many',
+          images: [{ src: 'a.png' }, { src: 'b.png' }, { src: 'c.png' }],
+        },
+      ],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Remote URL', images: [{ src: 'https://example.com/a.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Protocol-relative URL', images: [{ src: '//example.com/a.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'FTP URL', images: [{ src: 'ftp://example.com/a.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Blob URL', images: [{ src: 'blob:https://example.com/a.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'File URL', images: [{ src: 'file:///tmp/a.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Short scheme URL', images: [{ src: 'a://host/a.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Query suffix', images: [{ src: './a.png?v=1' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Hash suffix', images: [{ src: './a.png#frag' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Data URI', images: [{ src: 'data:image/png;base64,AA==' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Bad ext', images: [{ src: 'notes.txt' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Bare dotfile', images: [{ src: '.png' }] }],
+    },
+    {
+      format: 'linkedin-pdf',
+      theme: 'ink',
+      lang: 'en',
+      slides: [{ type: 'gallery', title: 'Nested dotfile', images: [{ src: 'dir/.png' }] }],
+    },
   ];
 
   for (const bad of badCases) {
@@ -90,4 +175,46 @@ test('rejects malformed decks with DeckValidationError', () => {
       `expected DeckValidationError for ${JSON.stringify(bad)}`
     );
   }
+});
+
+test('validates gallery slide with 1 or 2 local images', () => {
+  const deck = validateDeck({
+    format: 'linkedin-pdf',
+    theme: 'ink',
+    lang: 'en',
+    slides: [
+      {
+        type: 'gallery',
+        label: 'Screenshots',
+        title: 'Dark and Light',
+        caption: 'Captured from synthetic preview.',
+        images: [
+          { src: './shot-dark.png', caption: 'Dark theme' },
+          { src: './shot-light.webp', caption: 'Light theme', alt: 'Light UI' },
+        ],
+      },
+    ],
+  });
+
+  assert.equal(deck.slides[0].type, 'gallery');
+  assert.equal(deck.slides[0].images.length, 2);
+  assert.equal(deck.slides[0].images[0].alt, 'Dark theme');
+  assert.equal(deck.slides[0].images[1].alt, 'Light UI');
+
+  const winDeck = validateDeck({
+    format: 'linkedin-pdf',
+    theme: 'ink',
+    lang: 'en',
+    slides: [
+      {
+        type: 'gallery',
+        title: 'Windows local paths',
+        images: [
+          { src: 'C:\\slides\\shot-dark.png' },
+          { src: 'D:/slides/shot-light.png' },
+        ],
+      },
+    ],
+  });
+  assert.equal(winDeck.slides[0].images.length, 2);
 });

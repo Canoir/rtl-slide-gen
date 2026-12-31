@@ -199,6 +199,7 @@ export async function renderDeckToFiles({
   deck,
   outputDir,
   baseName = 'deck',
+  baseDir,
   chromePath,
   fontsDir,
   timeoutMs = 30000,
@@ -260,14 +261,14 @@ export async function renderDeckToFiles({
         'Runtime.evaluate',
         {
           expression:
-            'document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))',
+            'Promise.all([document.fonts.ready, ...Array.from(document.images).map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = img.onerror = r; }))]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))',
           awaitPromise: true,
         },
         sessionId
       );
 
     if (deck.outputMode === 'pdf') {
-      const html = renderDeckPrintHtml(deck, { fontFacesCss });
+      const html = renderDeckPrintHtml(deck, { fontFacesCss, baseDir });
       await client.send('Page.setDocumentContent', { frameId, html }, sessionId);
       await waitPaint();
       const { data } = await client.send(
@@ -298,7 +299,7 @@ export async function renderDeckToFiles({
       );
 
       for (let i = 0; i < deck.slides.length; i++) {
-        const html = renderSlideHtml(deck, i, { fontFacesCss });
+        const html = renderSlideHtml(deck, i, { fontFacesCss, baseDir });
         await client.send('Page.setDocumentContent', { frameId, html }, sessionId);
         await waitPaint();
         const { data } = await client.send(
